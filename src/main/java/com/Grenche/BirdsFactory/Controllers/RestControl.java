@@ -85,8 +85,10 @@ public class RestControl {
                return ResponseEntity.status(401).build();
             }
             email = authentication.getName();
-
+            System.out.println(email + "email типа");
             User user = userServise.loadUseByEmail(email);
+            System.out.println(user + "user типа");
+            System.out.println(user.getCompany() + "company типа");
             Map<String, Object> respone = new HashMap<>();
             respone.put("userName", user.getUserName());
             respone.put("email", user.getUserEmail());

@@ -77,6 +77,7 @@ public class UserServise implements UserDetailsService {
             List<ContactDto> contactsRequest = userDataUpdateRequest.getContacts();
             if (!oldContactPerson.isEmpty() && !contactsRequest.isEmpty()) {
                     if (oldContactPerson.size() == contactsRequest.size()) {
+                        System.out.println("использую 1 цикл");
                         for (int i = 0; i < oldContactPerson.size(); i++ ) {
                             ContactDto contactDto = contactsRequest.get(i);
                             CompanyContactPerson companyContactPerson = oldContactPerson.get(i);
@@ -86,7 +87,9 @@ public class UserServise implements UserDetailsService {
                             contactPersonRepository.save(companyContactPerson);
                         }
                     } else if (oldContactPerson.size() < contactsRequest.size()) {
-                        for (int i = 0; i < contactsRequest.size(); i++ ) {
+                        System.out.println("использую 2 цикл");
+                        int scr = 0;
+                        for (int i = 0; i < oldContactPerson.size(); i++ ) {
                             ContactDto contactDto = contactsRequest.get(i);
                             CompanyContactPerson companyContactPerson = oldContactPerson.get(i);
                             companyContactPerson.setCompanyContactPersonName(contactDto.getName());
@@ -94,8 +97,20 @@ public class UserServise implements UserDetailsService {
                             companyContactPerson.setCompanyContactPersonPhone(contactDto.getPhone());
                             companyContactPerson.setCompany(company);
                             contactPersonRepository.save(companyContactPerson);
+                            scr++;
+                        }
+
+                        for (int i = scr;i < contactsRequest.size(); i++ ){
+                            ContactDto contactDto = contactsRequest.get(i);
+                            CompanyContactPerson companyContactPerson = new CompanyContactPerson();
+                            companyContactPerson.setCompanyContactPersonName(contactDto.getName());
+                            companyContactPerson.setCompanyContactPersonEmail(contactDto.getEmail());
+                            companyContactPerson.setCompanyContactPersonPhone(contactDto.getPhone());
+                            companyContactPerson.setCompany(company);
+                            contactPersonRepository.save(companyContactPerson);
                         }
                     } else {
+                        System.out.println("использую 3 цикл");
                         int cst = 0;
                         for (int i = 0; i < contactsRequest.size(); i++ ) {
                             ContactDto contactDto = contactsRequest.get(i);
