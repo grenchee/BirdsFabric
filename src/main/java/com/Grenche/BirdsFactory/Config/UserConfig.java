@@ -24,7 +24,8 @@ public class UserConfig {
                 .authorizeHttpRequests(auto -> auto
                         .requestMatchers("/login", "/register", "/css/**", "/js/**",
                                 "/favicon.ico", "/api/logining", "/api/registry").permitAll()
-                        .requestMatchers("/", "/api/profileLoadDaraUser").hasRole("USER")
+                        .requestMatchers( "/api/profileLoadDaraUser", "/api/orders").hasRole("USER")
+                        .requestMatchers("/manager", "/api/manager/positions", "/api/manager/info", "/api/manager/orders").hasRole("FABRIC")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

@@ -4,19 +4,19 @@ package com.Grenche.BirdsFactory.Service;
 import com.Grenche.BirdsFactory.DTO.Request.ContactDto;
 import com.Grenche.BirdsFactory.DTO.Request.UserDataUpdateRequest;
 import com.Grenche.BirdsFactory.DTO.Request.UserRegisterRequest;
-import com.Grenche.BirdsFactory.Module.ClassList.CompanyContactPerson;
-import com.Grenche.BirdsFactory.Module.Company;
-import com.Grenche.BirdsFactory.Module.Enum.Role;
-import com.Grenche.BirdsFactory.Module.Enum.Status;
-import com.Grenche.BirdsFactory.Module.User;
+import com.Grenche.BirdsFactory.DTO.Respone.ContactCompanyRespone;
+import com.Grenche.BirdsFactory.DTO.Respone.DataUserResponseClient;
+import com.Grenche.BirdsFactory.Entity.ClassList.CompanyContactPerson;
+import com.Grenche.BirdsFactory.Entity.Company;
+import com.Grenche.BirdsFactory.Entity.Enum.Role;
+import com.Grenche.BirdsFactory.Entity.Enum.Status;
+import com.Grenche.BirdsFactory.Entity.User;
 import com.Grenche.BirdsFactory.Repository.CompanyRepository;
 import com.Grenche.BirdsFactory.Repository.ContactPersonRepository;
 import com.Grenche.BirdsFactory.Repository.UserRepository;
+import com.Grenche.BirdsFactory.Service.ErrorHandler.AuthError;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -24,7 +24,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.ui.Model;
 
 import java.util.*;
 
@@ -49,6 +48,18 @@ public class UserServise implements UserDetailsService {
 
 
 
+    public User loadUseByRole(Set<Role> userRole) {
+        String role = userRole.toString();
+        role = role.replace("]", "");
+        role = role.replace("[", "");
+        Optional<User> userOptional = userRepository.findByRole(role);
+        if (userOptional.isEmpty()) {
+            User user = new User();
+            return user;
+        }
+        User user = userOptional.get();
+        return user;
+    }
 
     public User loadUseByEmail(String email) throws UsernameNotFoundException{
         User user = userRepository.findByUserEmail(email)
@@ -58,11 +69,24 @@ public class UserServise implements UserDetailsService {
         return user;
     }
 
+
+    public User loadUseByCompany(Company company) throws UsernameNotFoundException{
+        Optional<User> userOptional = userRepository.findByCompany(company);
+        if (userOptional.isEmpty()) {
+            User user = new User();
+            return user;
+        }
+        User user = userOptional.get();
+        return user;
+    }
+
     public void UpdateDataCompany(UserDataUpdateRequest userDataUpdateRequest, String email) {
         User user = loadUseByEmail(email);
         if (user.getCompany() != null) {
             System.out.println("прошёл проверку");
             Company company = user.getCompany();
+
+
 
             System.out.println("изначальный company" + company.getCompanyID());
 
@@ -236,10 +260,7 @@ public class UserServise implements UserDetailsService {
 
     public List<CompanyContactPerson> giveMeContactList(Company company) {
 
-        //System.out.println(company);
-
         List<CompanyContactPerson> listContact = contactPersonRepository.findByCompany(company);
-        //System.out.println(listContact.stream().toList());
 
         if (listContact == null){
             return null;
@@ -250,20 +271,79 @@ public class UserServise implements UserDetailsService {
     }
 
     public void register(UserRegisterRequest userRegisterRequest) {
-        Set<Role> roleBazUser = new HashSet<>();
-        roleBazUser.add(Role.ROLE_USER);
-        Set<Status> statusBazUser = new HashSet<>();
-        statusBazUser.add(Status.WORKS);
+
+        if (checkUserPresence(userRegisterRequest.getUserEmail())){
+            System.out.println("вызывается ошибка");
+            throw new AuthError("Такой пользователь уже есть",
+                    "HAVE EMAIL");
+        } else {
 
 
-        User user = new User();
-        user.setUserName(userRegisterRequest.getUserName());
-        user.setUserEmail(userRegisterRequest.getUserEmail());
-        user.setUserPhone(userRegisterRequest.getUserPhone());
-        user.setPassword(passwordEncoder.encode(userRegisterRequest.getPassword()));
-        user.setUserRole(roleBazUser);
-        user.setUserStatus(statusBazUser);
-        userRepository.save(user);
+            Set<Role> roleBazUser = new HashSet<>();
+            if (userRegisterRequest.getUserName().equalsIgnoreCase("менеджер")) {
+                roleBazUser.add(Role.ROLE_FABRIC);
+            } else {
+                roleBazUser.add(Role.ROLE_USER);
+            }
+
+
+            Set<Status> statusBazUser = new HashSet<>();
+            statusBazUser.add(Status.WORKS);
+
+
+            User user = new User();
+            user.setUserName(userRegisterRequest.getUserName());
+            user.setUserEmail(userRegisterRequest.getUserEmail());
+            user.setUserPhone(userRegisterRequest.getUserPhone());
+            user.setPassword(passwordEncoder.encode(userRegisterRequest.getPassword()));
+            user.setUserRole(roleBazUser);
+            user.setUserStatus(statusBazUser);
+            userRepository.save(user);
+        }
+    }
+
+
+    private boolean checkUserPresence(String email) {
+
+        Optional<User> byUserEmail = userRepository.findByUserEmail(email);
+        System.out.println(byUserEmail);
+
+        if (!byUserEmail.isEmpty()) {
+            System.out.println("вызывается byUserEmail.isEmpty()");
+            return true;
+        }
+        System.out.println("не вызывается byUserEmail.isEmpty()");
+        return false;
+    }
+
+
+
+    public DataUserResponseClient loadingDataUserClient(String email) {
+        User user = loadUseByEmail(email);
+        DataUserResponseClient dataUserResponseClient = new DataUserResponseClient();
+        List<ContactCompanyRespone> companyRespone = new ArrayList<>();
+
+        dataUserResponseClient.setUserName(user.getUserName());
+        dataUserResponseClient.setEmail(user.getUserEmail());
+        dataUserResponseClient.setInn(user.getCompany().getCompanyENN());
+        dataUserResponseClient.setAddress(user.getCompany().getCompanyAdress());
+        dataUserResponseClient.setCompanyName(user.getCompany().getCompanyName());
+
+        List<CompanyContactPerson> companyContactPersonList = user.getCompany().getCompanyContactPersonList();
+
+        for (int i = 0; i < companyContactPersonList.size(); i++) {
+            ContactCompanyRespone contactResponse = new ContactCompanyRespone();
+            CompanyContactPerson contactPerson = companyContactPersonList.get(i);
+            contactResponse.setName(contactPerson.getCompanyContactPersonName());
+            contactResponse.setEmail(contactPerson.getCompanyContactPersonEmail());
+            contactResponse.setPhone(contactPerson.getCompanyContactPersonPhone());
+            companyRespone.add(contactResponse);
+        }
+
+        dataUserResponseClient.setContactsResponse(companyRespone);
+
+        return dataUserResponseClient;
+
     }
 
 }

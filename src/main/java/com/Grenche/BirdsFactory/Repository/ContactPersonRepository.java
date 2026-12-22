@@ -1,8 +1,8 @@
 package com.Grenche.BirdsFactory.Repository;
 
 
-import com.Grenche.BirdsFactory.Module.ClassList.CompanyContactPerson;
-import com.Grenche.BirdsFactory.Module.Company;
+import com.Grenche.BirdsFactory.Entity.ClassList.CompanyContactPerson;
+import com.Grenche.BirdsFactory.Entity.Company;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

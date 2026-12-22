@@ -1,7 +1,7 @@
-package com.Grenche.BirdsFactory.Module;
+package com.Grenche.BirdsFactory.Entity;
 
 
-import com.Grenche.BirdsFactory.Module.ClassList.CompanyContactPerson;
+import com.Grenche.BirdsFactory.Entity.ClassList.CompanyContactPerson;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.ToString;

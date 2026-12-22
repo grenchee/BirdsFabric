@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оформление заказа | ПФ Новороссийск: HoReCa</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="data:,">
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">
+        <i class="fas fa-drumstick-bite"></i> ПФ Новороссийск: HoReCa
+    </div>
+    <div class="user-info">
+        <a href="/profile" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Назад
+        </a>
+    </div>
+</header>
+
+<main class="container">
+    <div class="order-oform-wrapper">
+        <h1>Оформление заказа</h1>
+        <p class="subtitle">Проверьте данные и подтвердите заказ</p>
+
+        <div id="loadingOform" class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i> Загрузка данных заказа...
+        </div>
+
+        <div id="noOformData" class="hidden empty-state">
+            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #ccc;"></i>
+            <p>Данные заказа не найдены. Вернитесь назад и создайте заказ заново.</p>
+            <a href="/profile" class="btn btn-primary">Вернуться в профиль</a>
+        </div>
+
+        <div id="orderOformContent" class="hidden">
+
+            <!-- Информация о доставке -->
+            <div class="oform-section">
+                <h3><i class="fas fa-truck"></i> Доставка</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Дата доставки</label>
+                        <span id="oformDateDelivery">—</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Адрес</label>
+                        <span id="oformAdress">—</span>
+                    </div>
+                    <div class="info-item" id="oformCommentBlock">
+                        <label>Комментарий</label>
+                        <span id="oformComment">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Позиции -->
+            <div class="oform-section">
+                <h3><i class="fas fa-boxes-stacked"></i> Позиции заказа</h3>
+                <div class="oform-table-wrapper">
+                    <table class="orders-table">
+                        <thead>
+                        <tr>
+                            <th>Наименование</th>
+                            <th>Кол-во</th>
+                            <th>Ед.</th>
+                            <th>Цена</th>
+                            <th>Скидка</th>
+                            <th>Сумма</th>
+                        </tr>
+                        </thead>
+                        <tbody id="oformPositionsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Итого -->
+            <div class="order-summary">
+                <div class="summary-row">
+                    <span>Общая сумма:</span>
+                    <span id="totalSumma">0 ₽</span>
+                </div>
+                <div class="summary-row discount-row">
+                    <span>Скидка:</span>
+                    <span id="totalDiscount">0 ₽</span>
+                </div>
+                <div class="summary-row final-row">
+                    <span>К оплате:</span>
+                    <span id="finalSumma">0 ₽</span>
+                </div>
+            </div>
+
+            <!-- Кнопки -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="cancelOformBtn">
+                    <i class="fas fa-times"></i> Отменить
+                </button>
+                <button type="button" class="btn btn-primary" id="confirmOformBtn">
+                    <span class="btn-text"><i class="fas fa-check"></i> Подтвердить заказ</span>
+                    <span class="spinner hidden"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="/js/orderOform.js"></script>
+</body>
+</html>

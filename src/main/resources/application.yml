@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/BirdsFabric
+    url: ${URLDATASOURSE}
     username: postgres
-    password: GrencheRedSun7567
+    password: ${PASSWORDDATASOURSE}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -19,11 +19,23 @@ spring:
       resources:
         static-locations: "classpath:/static/"
         cache:
-          period: 0 # Правильный синтаксис для отключения кэша в новых версиях Spring
+          period: 0
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${NOTIF_EMAIL}
+    password: ${EMAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
 
 server:
   port: 8080
-  address: localhost
+  address: 0.0.0.0
   servlet:
     context-path: /
 logging:

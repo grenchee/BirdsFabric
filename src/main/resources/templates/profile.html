@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Личный кабинет | ПФ Новороссийск: HoReCa</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="data:,">
+
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">
+        <i class="fas fa-drumstick-bite"></i> ПФ Новороссийск: HoReCa
+    </div>
+    <div class="user-info">
+        <div class="user-details">
+            <span id="headerUserName">Загрузка...</span>
+            <span id="headerUserEmail">...</span>
+        </div>
+        <form id="logoutForm" th:action="@{/logout}" method="post">
+            <button type="submit" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Выйти
+            </button>
+        </form>
+    </div>
+</header>
+
+<main class="container">
+    <div class="dashboard-grid">
+        <aside class="sidebar animate-fade-in">
+            <ul class="nav-menu">
+                <li class="active" id="menu-profile">
+                    <a href="javascript:void(0)" data-section="profile">
+                        <i class="fas fa-user-circle"></i> Профиль организации
+                    </a>
+                </li>
+                <li id="menu-orders">
+                    <a href="javascript:void(0)" data-section="orders">
+                        <i class="fas fa-history"></i> Заказы
+                    </a>
+                </li>
+                <li id="menu-positions">
+                    <a href="javascript:void(0)" data-section="positions">
+                        <i class="fas fa-boxes-stacked"></i> Позиции заказа
+                    </a>
+                </li>
+                <li id="menu-promotions">
+                    <a href="javascript:void(0)" data-section="promotions">
+                        <i class="fas fa-tags"></i> Акции и скидки
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <section class="content-area animate-slide-up">
+
+            <!-- СЕКЦИЯ ПРОФИЛЯ (НЕ ТРОГАЕМ) -->
+            <div id="section-profile">
+                <h2>Профиль организации</h2>
+                <p class="subtitle">Управляйте данными вашей компании для быстрого оформления заказов.</p>
+
+                <div id="loadingProfile" class="loading-state">
+                    <i class="fas fa-spinner fa-spin"></i> Загрузка данных...
+                </div>
+
+                <form id="profileForm" class="profile-form hidden" novalidate>
+                    <div class="form-section">
+                        <h3><i class="fas fa-building"></i> Данные компании</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="companyName">Название организации *</label>
+                                <input type="text" id="companyName" name="companyName" required>
+                                <span class="error-msg" id="error-companyName"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="inn">ИНН *</label>
+                                <input type="text" id="inn" name="inn" required maxlength="12">
+                                <span class="error-msg" id="error-inn"></span>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="address">Юридический адрес *</label>
+                                <input type="text" id="address" name="address" required>
+                                <span class="error-msg" id="error-address"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section contact-section">
+                        <details class="contact-details">
+                            <summary class="contact-summary">
+                                <h3><i class="fas fa-address-card"></i> Контактные лица</h3>
+                                <span class="toggle-hint">Развернуть</span>
+                            </summary>
+
+                            <div class="contact-content">
+                                <div id="contactPersonsList"></div>
+                                <button type="button" id="addContactBtn" class="btn btn-secondary add-contact-btn">
+                                    <i class="fas fa-plus"></i> Добавить контактное лицо
+                                </button>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="resetBtn">Отменить изменения</button>
+                        <button type="submit" class="btn btn-primary" id="saveBtn">
+                            <span class="btn-text">Сохранить изменения</span>
+                            <span class="spinner hidden"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- СЕКЦИЯ ЗАКАЗОВ -->
+            <div id="section-orders" class="hidden">
+                <div class="orders-header">
+                    <div>
+                        <h2>Заказы</h2>
+                        <p class="subtitle">Ваши заявки на поставку продукции.</p>
+                    </div>
+                    <button class="btn btn-primary" id="createOrderBtn">
+                        <i class="fas fa-plus"></i> Создать заказ
+                    </button>
+                </div>
+
+                <div id="loadingOrders" class="loading-state hidden">
+                    <i class="fas fa-spinner fa-spin"></i> Загрузка заказов...
+                </div>
+
+                <div class="orders-table-wrapper">
+                    <table class="orders-table">
+                        <thead>
+                        <tr>
+                            <th>Компания</th>
+                            <th>Дата создания</th>
+                            <th>Дата доставки</th>
+                            <th>Адрес</th>
+                            <th>Статус</th>
+                            <th>Сумма</th>
+                            <th>Комментарий</th>
+                        </tr>
+                        </thead>
+                        <tbody id="ordersTableBody"></tbody>
+                    </table>
+                    <p id="ordersEmpty" class="hidden">Заказов пока нет.</p>
+                </div>
+            </div>
+
+            <!-- СЕКЦИЯ ПОЗИЦИЙ -->
+            <div id="section-positions" class="hidden">
+                <div class="orders-header">
+                    <div>
+                        <h2>Позиции заказов</h2>
+                        <p class="subtitle">Состав ваших заказов: товары, количество и цены.</p>
+                    </div>
+                </div>
+
+                <div id="loadingPositions" class="loading-state hidden">
+                    <i class="fas fa-spinner fa-spin"></i> Загрузка позиций...
+                </div>
+
+                <div class="orders-table-wrapper">
+                    <table class="orders-table">
+                        <thead>
+                        <tr>
+                            <th>Наименование</th>
+                            <th>Количество</th>
+                            <th>Ед. изм.</th>
+                            <th>Цена</th>
+                            <th>Сумма</th>
+                        </tr>
+                        </thead>
+                        <tbody id="positionsTableBody"></tbody>
+                    </table>
+                    <p id="positionsEmpty" class="hidden">Позиций пока нет.</p>
+                </div>
+            </div>
+
+            <!-- СЕКЦИЯ АКЦИЙ (ПУСТАЯ) -->
+            <div id="section-promotions" class="hidden">
+                <div class="orders-header">
+                    <div>
+                        <h2>Акции и скидки</h2>
+                        <p class="subtitle">Скоро здесь появятся специальные предложения.</p>
+                    </div>
+                </div>
+                <div class="empty-state">
+                    <i class="fas fa-tags" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                    <p>Раздел в разработке</p>
+                </div>
+            </div>
+
+        </section>
+    </div>
+</main>
+<!-- ================= МОДАЛКА СОЗДАНИЯ ЗАКАЗА ================= -->
+<div id="orderModal" class="modal-overlay hidden">
+    <div class="modal modal-wide">
+        <div class="modal-header">
+            <h3><i class="fas fa-clipboard-list"></i> Новый заказ</h3>
+            <button type="button" class="modal-close" id="orderModalClose">&times;</button>
+        </div>
+        <form id="orderForm" class="modal-body" novalidate>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Дата доставки *</label>
+                    <input type="date" name="dateDelivery" required>
+                </div>
+                <div class="form-group">
+                    <label>Адрес доставки *</label>
+                    <input type="text" name="adress" required>
+                </div>
+            </div>
+
+            <!-- ВЫБОР ПОЗИЦИЙ -->
+            <div class="form-section">
+                <h4><i class="fas fa-boxes-stacked"></i> Выберите позиции</h4>
+                <div id="loadingOrderPositions" class="loading-state hidden">
+                    <i class="fas fa-spinner fa-spin"></i> Загрузка позиций...
+                </div>
+                <div id="availablePositionsList" class="available-positions-list"></div>
+                <p id="noPositionsMsg" class="hidden">Нет доступных позиций.</p>
+            </div>
+
+            <div class="form-group">
+                <label>Комментарий</label>
+                <textarea name="comment" rows="2"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="orderCancelBtn">Отмена</button>
+                <button type="submit" class="btn btn-primary" id="orderSubmitBtn">
+                    <span class="btn-text">Создать заказ</span>
+                    <span class="spinner hidden"></span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script src="/js/profile.js"></script>
+<script src="/js/orders.js"></script>
+<script src="/js/positions.js"></script>
+</body>
+</html>

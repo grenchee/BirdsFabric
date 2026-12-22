@@ -1,10 +1,9 @@
-package com.Grenche.BirdsFactory.Module;
+package com.Grenche.BirdsFactory.Entity;
 
-import com.Grenche.BirdsFactory.Module.Enum.Role;
-import com.Grenche.BirdsFactory.Module.Enum.Status;
+import com.Grenche.BirdsFactory.Entity.Enum.Role;
+import com.Grenche.BirdsFactory.Entity.Enum.Status;
 import jakarta.persistence.*;
 import lombok.Data;
-import org.springframework.beans.factory.annotation.Autowired;
 
 
 import java.util.Set;
@@ -45,7 +44,7 @@ public class User {
     private String password;
 
 
-    @ManyToOne
+    @OneToOne
     @JoinColumn(name = "company_id")
     private Company company;
 

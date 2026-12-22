@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta charset="UTF-8">
+    <title>Регистрация | ПФ Новороссийск: HoReCa</title>
+    <!-- Ссылка на CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-body">
+<div class="auth-container animate-fade-in" style="max-width: 500px;">
+    <h2>Регистрация партнёра</h2>
+
+    <form id="registerForm">
+        <!-- Поле: Имя пользователя (UserName) -->
+        <div class="form-group">
+            <label for="username">Имя пользователя *</label>
+            <input type="text" id="username" name="UserName" required placeholder="Иван Иванов">
+            <span class="error-msg" id="error-username"></span>
+        </div>
+
+        <!-- Поле: Email (UserEmail) -->
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="UserEmail" required placeholder="manager@restoran.ru">
+            <span class="error-msg" id="error-email"></span>
+        </div>
+
+        <!-- Поле: Телефон (UserPhone) -->
+        <div class="form-group">
+            <label for="phone">Телефон *</label>
+            <input type="tel" id="phone" name="UserPhone" required placeholder="+7 (999) 999-99-99">
+            <span class="error-msg" id="error-phone"></span>
+        </div>
+
+        <!-- Поле: Пароль (password) -->
+        <div class="form-group">
+            <label for="password">Пароль *</label>
+            <input type="password" id="password" name="password" required placeholder="Минимум 6 символов">
+            <span class="error-msg" id="error-password"></span>
+        </div>
+
+        <!-- Поле: Подтверждение пароля (не отправляется на сервер, только для проверки) -->
+        <div class="form-group">
+            <label for="confirmPassword">Подтверждение пароля *</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Повторите пароль">
+            <span class="error-msg" id="error-confirmPassword"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="registerBtn" style="width: 100%; margin-top: 10px;">
+            <span class="btn-text">Зарегистрироваться</span>
+            <span class="spinner hidden"></span>
+        </button>
+
+        <div id="registerError" class="error-msg text-center mt-10"></div>
+        <div class="text-center mt-10">
+            <a href="/login" style="color: var(--accent-color); text-decoration: none; font-size: 0.9rem;">Уже есть аккаунт? Войти</a>
+        </div>
+    </form>
+</div>
+<!-- Ссылка на JS -->
+<script src="/js/register.js"></script>
+</body>
+</html>
